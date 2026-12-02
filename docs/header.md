@@ -44,6 +44,31 @@ With `api_gateway` left null, nothing is attached: point your own integration at
 `api_lambda_invoke_arn` output (Lambda proxy, payload format 2.0) and grant
 `apigateway.amazonaws.com` permission to invoke `api_lambda_function_name`.
 
+## Passing the API key from a GitHub secret
+
+Store the key as a GitHub Actions secret, e.g. `YOUTUBE_API_KEY`, and hand it to Terraform through
+the environment:
+
+```yaml
+env:
+  TF_VAR_youtube_api_key: ${{ secrets.YOUTUBE_API_KEY }}
+```
+
+Declare the variable in the root module, and in any module in between, as `ephemeral` and `sensitive`:
+
+```hcl
+variable "youtube_api_key" {
+  description = "YouTube Data API v3 key, from a GitHub secret."
+  ephemeral   = true
+  sensitive   = true
+  type        = string
+}
+```
+
+`ephemeral` keeps the key out of saved plan files and state; `sensitive` alone does not. Because the
+plan doesn't hold the key, set `TF_VAR_youtube_api_key` for both `terraform plan` and
+`terraform apply <planfile>`.
+
 ## Sermon records
 
 The table is keyed on `videoId`, the YouTube video ID. Every other field can be edited by staff:
@@ -107,6 +132,7 @@ on top of the API Gateway authorizer.
 - **API key.** `youtube_api_key` is written to an SSM SecureString through a write-only
   argument, so it never lands in Terraform state. Terraform only writes it when
   `youtube_api_key_version` changes: bump that number to roll out a new key.
+  Updating the GitHub secret alone does nothing.
 - **Deleted videos.** The sync only adds records. If a video is deleted from YouTube, its
   record stays until someone deletes it or sets `publish` to `false`.
 - **Website build.** Grant the build `dynamodb:Scan` on `table_arn` and use the records
