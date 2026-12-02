@@ -67,34 +67,22 @@ export function createStore(client: DynamoClient, tableName: string) {
     const names: Record<string, string> = { "#videoId": "videoId" };
     const values: Record<string, unknown> = {};
     const setParts: string[] = [];
-    const removeParts: string[] = [];
 
-    Object.entries(patch.set).forEach(([field, value], i) => {
+    Object.entries(patch).forEach(([field, value], i) => {
       names[`#s${i}`] = field;
       values[`:s${i}`] = value;
       setParts.push(`#s${i} = :s${i}`);
     });
-    patch.remove.forEach((field, i) => {
-      names[`#r${i}`] = field;
-      removeParts.push(`#r${i}`);
-    });
-
-    const expression = [
-      setParts.length ? `SET ${setParts.join(", ")}` : "",
-      removeParts.length ? `REMOVE ${removeParts.join(", ")}` : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
 
     try {
       const result = await client.send(
         new UpdateItemCommand({
           TableName: tableName,
           Key: key(videoId),
-          UpdateExpression: expression,
+          UpdateExpression: `SET ${setParts.join(", ")}`,
           ConditionExpression: "attribute_exists(#videoId)",
           ExpressionAttributeNames: names,
-          ...(setParts.length ? { ExpressionAttributeValues: marshall(values) } : {}),
+          ExpressionAttributeValues: marshall(values),
           ReturnValues: "ALL_NEW",
         }),
       );
