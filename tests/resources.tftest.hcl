@@ -100,7 +100,7 @@ run "defaults" {
   }
 
   assert {
-    condition     = aws_lambda_function.api_lambda.tags["terraform:module"] == "cottonwood-faith-lutheran-youtube-sermon-management"
+    condition     = aws_lambda_function.api_lambda.tags["terraform:module"] == "lutheran-youtube-sermon-management"
     error_message = "Module tags must be applied."
   }
 }
