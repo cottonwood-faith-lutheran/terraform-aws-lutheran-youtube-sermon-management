@@ -6,20 +6,20 @@ import { resolveMaxResults } from "../src/lib/sync-request.ts";
 describe("parseSermonPatch", () => {
   it("accepts every staff field", () => {
     const patch = parseSermonPatch({
-      service_date: " 2026-11-30 ",
+      recorded_date: " 2026-11-30 ",
       lectionary_year: "C",
       psalm: "Psalm 25:1-10",
       old_testament_reading: "Jeremiah 33:14-16",
       epistle_reading: "1 Thessalonians 3:9-13",
       new_testament_reading: "Luke 21:25-36",
-      liturgical_day: "First Sunday of Advent",
+      title: "First Sunday of Advent",
       preacher: "Pastor Smith",
       youtube_upload_date: "2026-11-30",
       publish: true,
     });
     assert.deepEqual(patch.remove, []);
-    assert.equal(patch.set.service_date, "2026-11-30");
-    assert.equal(patch.set.liturgical_day, "First Sunday of Advent");
+    assert.equal(patch.set.recorded_date, "2026-11-30");
+    assert.equal(patch.set.title, "First Sunday of Advent");
     assert.equal(patch.set.publish, true);
     assert.equal(Object.keys(patch.set).length, 10);
   });

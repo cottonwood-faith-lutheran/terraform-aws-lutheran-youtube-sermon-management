@@ -30,7 +30,7 @@ describe("sync handler", () => {
     const summary = await handler({ max_results: 10 });
 
     assert.deepEqual(summary, { checked: 2, inserted: 2, insertedVideoIds: [vid(1), vid(2)] });
-    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false, youtube_upload_date: "2026-11-30" });
+    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false, type: "sermon", youtube_upload_date: "2026-11-30" });
   });
 
   it("never changes a record that already exists", async () => {
@@ -50,7 +50,7 @@ describe("sync handler", () => {
     const store = new FakeStore();
     const { handler } = syncWith(store, [{ videoId: vid(1) }]);
     await handler({});
-    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false });
+    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false, type: "sermon" });
   });
 
   it("checks only the latest max_results uploads", async () => {

@@ -8,7 +8,7 @@
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { GetParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
-import { toLocalDate, type Sermon } from "./lib/sermon.ts";
+import { DEFAULT_TYPE, toLocalDate, type Sermon } from "./lib/sermon.ts";
 import { createStore, type SermonStore } from "./lib/store.ts";
 import { resolveMaxResults } from "./lib/sync-request.ts";
 import { createYoutubeClient, type FetchFn } from "./lib/youtube.ts";
@@ -44,7 +44,7 @@ export function createSyncHandler(deps: SyncDependencies) {
 
     const insertedVideoIds: string[] = [];
     for (const upload of uploads) {
-      const sermon: Sermon = { videoId: upload.videoId, publish: false };
+      const sermon: Sermon = { videoId: upload.videoId, publish: false, type: DEFAULT_TYPE };
       if (upload.publishedAt) sermon.youtube_upload_date = toLocalDate(upload.publishedAt, deps.timeZone);
       if (await deps.store.insertIfMissing(sermon)) insertedVideoIds.push(upload.videoId);
     }

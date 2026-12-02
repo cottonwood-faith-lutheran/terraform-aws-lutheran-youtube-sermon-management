@@ -52,20 +52,21 @@ The table is keyed on `videoId`, the YouTube video ID. Every other field can be 
 |---|---|---|
 | `videoId` | string | Partition key. Set by the sync. |
 | `publish` | boolean | Whether the website shows the video. New records start as `false`. |
-| `service_date` | string | |
+| `recorded_date` | string | |
 | `lectionary_year` | string | |
 | `psalm` | string | |
 | `old_testament_reading` | string | |
 | `epistle_reading` | string | |
 | `new_testament_reading` | string | |
-| `liturgical_day` | string | |
+| `title` | string | For a sermon, the liturgical day. |
 | `preacher` | string | |
+| `type` | string | Any text, e.g. `sermon`. The sync sets new records to `sermon`. |
 | `youtube_upload_date` | string | Prefilled by the sync as `YYYY-MM-DD` in `time_zone`. |
 
 A new record looks like this until staff fill it in:
 
 ```json
-{ "videoId": "dQw4w9WgXcQ", "publish": false, "youtube_upload_date": "2026-11-30" }
+{ "videoId": "dQw4w9WgXcQ", "publish": false, "type": "sermon", "youtube_upload_date": "2026-11-30" }
 ```
 
 Text fields that haven't been filled in are left out of the item rather than stored empty.
@@ -84,7 +85,7 @@ added without a `youtube_upload_date`.
 
 | Route | What it does |
 |---|---|
-| `GET {prefix}/sermons` | All records, newest first by `service_date`, then `youtube_upload_date`. Query: `publish=true` or `publish=false`. |
+| `GET {prefix}/sermons` | All records, newest first by `recorded_date`, then `youtube_upload_date`. Query: `publish=true` or `publish=false`. |
 | `GET {prefix}/sermons/{videoId}` | One record. |
 | `PATCH {prefix}/sermons/{videoId}` | Edit fields. |
 | `POST {prefix}/sermons/sync` | Check YouTube for new videos now. Optional body `{"max_results": 100}`. Returns `202` right away. |
@@ -95,7 +96,7 @@ A PATCH body holds only the fields to change. `null` or `""` clears a text field
 must be `true` or `false`. Unknown fields, including `videoId`, are rejected:
 
 ```json
-{ "service_date": "2026-11-30", "liturgical_day": "First Sunday of Advent", "preacher": "Pastor Smith", "publish": true }
+{ "recorded_date": "2026-11-30", "title": "First Sunday of Advent", "preacher": "Pastor Smith", "publish": true }
 ```
 
 `required_group` makes the Lambda also require that group in the JWT `cognito:groups` claim,

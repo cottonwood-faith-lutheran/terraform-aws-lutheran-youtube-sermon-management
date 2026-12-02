@@ -37,9 +37,9 @@ function makeEvent(method: string, path: string, options: EventOptions = {}): AP
 
 function setup(options: { requiredGroup?: string } = {}) {
   const records: Sermon[] = [
-    { videoId: A, publish: true, service_date: "2026-11-16", youtube_upload_date: "2026-11-17" },
+    { videoId: A, publish: true, recorded_date: "2026-11-16", youtube_upload_date: "2026-11-17" },
     { videoId: B, publish: false, youtube_upload_date: "2026-11-30" },
-    { videoId: C, publish: true, service_date: "2026-11-23", preacher: "Pastor Smith" },
+    { videoId: C, publish: true, recorded_date: "2026-11-23", preacher: "Pastor Smith" },
   ];
   const store = new FakeStore(records);
   const syncEvents: unknown[] = [];
@@ -58,7 +58,7 @@ function setup(options: { requiredGroup?: string } = {}) {
 }
 
 describe("GET /sermons", () => {
-  it("lists records newest first by service date, falling back to upload date", async () => {
+  it("lists records newest first by recorded date, falling back to upload date", async () => {
     const { call } = setup();
     const { status, body } = await call("GET", "/admin/sermons");
     assert.equal(status, 200);
@@ -90,7 +90,7 @@ describe("GET /sermons/{videoId}", () => {
     const { call } = setup();
     const { status, body } = await call("GET", `/admin/sermons/${C}`);
     assert.equal(status, 200);
-    assert.deepEqual(body, { videoId: C, publish: true, service_date: "2026-11-23", preacher: "Pastor Smith" });
+    assert.deepEqual(body, { videoId: C, publish: true, recorded_date: "2026-11-23", preacher: "Pastor Smith" });
   });
 
   it("returns 404 for an unknown video and 400 for a malformed ID", async () => {
@@ -105,17 +105,27 @@ describe("PATCH /sermons/{videoId}", () => {
   it("fills in fields and publishes", async () => {
     const { store, call } = setup();
     const { status, body } = await call("PATCH", `/admin/sermons/${B}`, {
-      body: { service_date: "2026-11-30", liturgical_day: "First Sunday of Advent", publish: true },
+      body: { recorded_date: "2026-11-30", title: "First Sunday of Advent", publish: true },
     });
     assert.equal(status, 200);
     assert.deepEqual(body, {
       videoId: B,
       publish: true,
       youtube_upload_date: "2026-11-30",
-      service_date: "2026-11-30",
-      liturgical_day: "First Sunday of Advent",
+      recorded_date: "2026-11-30",
+      title: "First Sunday of Advent",
     });
     assert.deepEqual(store.items.get(B), body);
+  });
+
+  it("changes type and returns it", async () => {
+    const { call } = setup();
+    const { status, body } = await call("PATCH", `/admin/sermons/${C}`, { body: { type: "special message" } });
+    assert.equal(status, 200);
+    assert.equal(body.type, "special message");
+    assert.equal((await call("GET", `/admin/sermons/${C}`)).body.type, "special message");
+    const list = (await call("GET", "/admin/sermons")).body.sermons;
+    assert.equal(list.find((s: Sermon) => s.videoId === C).type, "special message");
   });
 
   it("clears a field set to null", async () => {

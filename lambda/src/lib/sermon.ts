@@ -5,20 +5,24 @@
 
 /** Free-text fields staff can edit. */
 export const TEXT_FIELDS = [
-  "service_date",
+  "recorded_date",
   "lectionary_year",
   "psalm",
   "old_testament_reading",
   "epistle_reading",
   "new_testament_reading",
-  "liturgical_day",
+  "title",
   "preacher",
+  "type",
   "youtube_upload_date",
 ] as const;
 
 export type TextField = (typeof TEXT_FIELDS)[number];
 
 export type Sermon = { videoId: string; publish: boolean } & Partial<Record<TextField, string>>;
+
+/** The type given to new records; staff change it for one-off messages. */
+export const DEFAULT_TYPE = "sermon";
 
 const MAX_TEXT_LENGTH = 500;
 
@@ -41,7 +45,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Validates a PATCH body, e.g.
- *   { "service_date": "2026-11-30", "preacher": "Pastor Smith", "publish": true }
+ *   { "recorded_date": "2026-11-30", "preacher": "Pastor Smith", "publish": true }
  * Text fields are trimmed; null or an empty string clears a text field.
  * publish must be true or false. Unknown fields (including videoId) are rejected.
  */
