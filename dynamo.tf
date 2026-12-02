@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # Sermons table: one item per YouTube video, partition key "videoId".
 # The sync adds new videos with publish = false; staff fill in the rest
-# (service_date, readings, preacher, ...) and set publish = true.
+# (recorded_date, readings, preacher, ...) and set publish = true.
 # ---------------------------------------------------------------------------
 resource "aws_dynamodb_table" "youtube_sermons" {
   region                      = var.primary_region
