@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* reflect table schema changes ([91c5a73](https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management/commit/91c5a73dcc9387a4079a8b85cdbf513abbaf3b85))
+
 # 1.0.0 (2026-12-02)
 
 
