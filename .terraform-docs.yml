@@ -1,0 +1,51 @@
+# terraform-docs configuration.
+# Generates README.md between the BEGIN_TF_DOCS / END_TF_DOCS markers, with docs/header.md on top.
+formatter: "markdown table"
+
+version: ">= 0.20.0, < 1.0.0"
+
+header-from: docs/header.md
+footer-from: docs/footer.md
+
+# Each examples/* directory has its own .terraform-docs.yml (picked up via `recursive`).
+recursive:
+  enabled: true
+  path: examples
+  include-main: true
+
+sections:
+  show:
+    - header
+    - requirements
+    - providers
+    - resources
+    - inputs
+    - outputs
+    - footer
+
+output:
+  file: README.md
+  mode: inject
+  template: |-
+    <!-- BEGIN_TF_DOCS -->
+    {{ .Content }}
+    <!-- END_TF_DOCS -->
+
+sort:
+  enabled: true
+  by: required
+
+settings:
+  anchor: true
+  color: true
+  default: true
+  description: false
+  escape: true
+  hide-empty: true
+  html: true
+  indent: 2
+  lockfile: false
+  read-comments: true
+  required: true
+  sensitive: true
+  type: true
