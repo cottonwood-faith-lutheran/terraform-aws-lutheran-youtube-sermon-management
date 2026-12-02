@@ -72,11 +72,12 @@ plan doesn't hold the key, set `TF_VAR_youtube_api_key` for both `terraform plan
 
 ## Sermon records
 
-The table is keyed on `videoId`, the YouTube video ID. Every other field can be edited by staff:
+The table is keyed on `videoId`, the YouTube video ID. Staff can edit every field except `videoId` and `channel`:
 
 | Field | Type | Notes |
 |---|---|---|
 | `videoId` | string | Partition key. Set by the sync. |
+| `channel` | string | YouTube handle the video came from. Set by the sync; read-only in the API. |
 | `publish` | boolean | Whether the website shows the video. New records start as `false`. |
 | `recorded_date` | string | |
 | `lectionary_year` | string | |
@@ -92,10 +93,25 @@ The table is keyed on `videoId`, the YouTube video ID. Every other field can be 
 A new record looks like this until staff fill it in:
 
 ```json
-{ "videoId": "dQw4w9WgXcQ", "publish": false, "type": "sermon", "youtube_upload_date": "2026-11-30" }
+{
+  "videoId": "dQw4w9WgXcQ",
+  "channel": "@faithlutherancottonwoodaz7277",
+  "publish": false,
+  "type": "sermon",
+  "youtube_upload_date": "2026-11-30",
+  "recorded_date": "",
+  "lectionary_year": "",
+  "psalm": "",
+  "old_testament_reading": "",
+  "epistle_reading": "",
+  "new_testament_reading": "",
+  "title": "",
+  "preacher": ""
+}
 ```
 
-Text fields that haven't been filled in are left out of the item rather than stored empty.
+DynamoDB has no column schema, so the sync writes every field, blank where unknown, to make them
+all visible when you edit items in the DynamoDB console. Clearing a field leaves it blank.
 
 ## The sync
 
@@ -105,7 +121,7 @@ with a larger `max_results` to backfill older videos. Each run costs about 1 uni
 checked, plus 1, of YouTube's 10,000 free units per day.
 
 Only public uploads are visible to an API key. A scheduled livestream that hasn't started yet is
-added without a `youtube_upload_date`.
+added with a blank `youtube_upload_date`.
 
 ## The admin API
 
@@ -119,7 +135,7 @@ added without a `youtube_upload_date`.
 `{prefix}` is `api_gateway.route_prefix` (empty by default).
 
 A PATCH body holds only the fields to change. `null` or `""` clears a text field, and `publish`
-must be `true` or `false`. Unknown fields, including `videoId`, are rejected:
+must be `true` or `false`. Unknown fields, and the read-only `videoId` and `channel`, are rejected:
 
 ```json
 { "recorded_date": "2026-11-30", "title": "First Sunday of Advent", "preacher": "Pastor Smith", "publish": true }
