@@ -1,0 +1,39 @@
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm commitlint --config .config/.commitlintrc.yaml --edit $1
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: terraform-fmt
+      glob:
+        - "*.tf"
+        - "**/*.tf"
+        - "**/*.tftest.hcl"
+      run: terraform fmt -recursive
+      stage_fixed: true
+    # Only rewrites between the BEGIN_TF_DOCS/END_TF_DOCS markers; see .terraform-docs.yml
+    # Regenerates the root README (with docs/header.md + docs/footer.md) and examples/*/README.md.
+    - name: terraform-docs
+      glob:
+        - "*.tf"
+        - "**/*.tf"
+        - "docs/*.md"
+        - "**/.terraform-docs.yml"
+        - ".terraform-docs.yml"
+      run: terraform-docs . && git add README.md examples/*/README.md
+    # Keeps the committed bundles (what Terraform deploys) in step with the source.
+    - name: lambda-build
+      root: "lambda/"
+      glob:
+        - "lambda/src/**"
+        - "lambda/package.json"
+        - "lambda/pnpm-lock.yaml"
+      run: pnpm run build && git add dist/api.mjs dist/sync.mjs
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: no-push-to-main
+      run: if [ "$(git branch --show-current)" = "main" ]; then echo "Direct push to main is not allowed"; exit 1; fi
