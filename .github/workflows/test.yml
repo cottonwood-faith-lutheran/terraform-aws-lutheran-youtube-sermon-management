@@ -1,0 +1,37 @@
+name: Module tests
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read # default for all jobs
+
+jobs:
+  test-modules:
+    name: Test terraform modules
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Setup terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive -diff
+        continue-on-error: false
+      - name: Terraform validate (root module and examples)
+        run: |
+          set -e
+          for dir in ./ examples/*/; do
+            echo "::group::validate $dir"
+            terraform -chdir="$dir" init -backend=false -input=false > /dev/null
+            terraform -chdir="$dir" validate
+            echo "::endgroup::"
+          done
+      # Uses the mock provider in tests/mocks: no AWS credentials needed.
+      - name: Terraform test
+        run: terraform test

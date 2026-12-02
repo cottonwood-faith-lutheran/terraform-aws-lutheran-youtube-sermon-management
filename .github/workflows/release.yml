@@ -1,0 +1,47 @@
+name: release
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read # default for all jobs
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push tags, create GitHub releases
+      issues: write # comment on/label released issues
+      pull-requests: write # comment on released PRs
+      id-token: write # only if using npm provenance / trusted publishing
+    environment:
+      name: release #your environment name
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Build the Lambda bundles so semantic-release commits them with the release
+      # (they're assets in .releaserc.js). A failed build or test stops the release.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+          cache: true
+          cache_dependency_path: lambda/pnpm-lock.yaml
+      - name: Build and test Lambdas
+        working-directory: lambda
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run typecheck
+          pnpm run build
+          pnpm test
+      - name: Semantic Release
+        uses: cycjimmy/semantic-release-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
