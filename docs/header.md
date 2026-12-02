@@ -18,7 +18,7 @@ needs only Terraform: no Node.js or build step.
 
 ```hcl
 module "sermons" {
-  source  = "cottonwood-faith-lutheran/cottonwood-faith-lutheran-youtube-sermon-management/aws"
+  source  = "cottonwood-faith-lutheran/lutheran-youtube-sermon-management/aws"
   version = "~> 1.0"
 
   name                   = "faith-lutheran-sermons"
