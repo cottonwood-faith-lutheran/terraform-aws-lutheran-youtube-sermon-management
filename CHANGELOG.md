@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management/compare/v1.1.0...v1.1.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* update docs for attr writes ([e165d18](https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management/commit/e165d18d09beac6e94e3daf81003c79ccadb404f))
+
 # [1.1.0](https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management/compare/v1.0.0...v1.1.0) (2026-12-02)
 
 
