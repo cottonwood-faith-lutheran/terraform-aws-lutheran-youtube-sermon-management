@@ -86,7 +86,7 @@ function parseBody(event: APIGatewayProxyEventV2, required: boolean): unknown {
 
 /** Newest first by recorded date, then YouTube upload date; records with neither go last. */
 function sortNewestFirst(a: Sermon, b: Sermon): number {
-  const dateOf = (s: Sermon) => s.recorded_date ?? s.youtube_upload_date ?? "";
+  const dateOf = (s: Sermon) => s.recorded_date || s.youtube_upload_date || "";
   return dateOf(b).localeCompare(dateOf(a)) || a.videoId.localeCompare(b.videoId);
 }
 

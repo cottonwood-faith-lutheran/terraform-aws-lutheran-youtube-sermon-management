@@ -1,6 +1,7 @@
 /**
  * Sync Lambda: reads the channel's latest uploads from YouTube and adds any
- * video not yet in the sermons table as a new record with publish = false.
+ * video not yet in the sermons table as a new record with publish = false and
+ * every other attribute present, blank until staff fill it in.
  * Existing records are never changed, so staff edits are safe.
  *
  * Event: { "max_results": 25 } -- how many of the latest uploads to check.
@@ -8,7 +9,7 @@
  */
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { GetParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
-import { DEFAULT_TYPE, toLocalDate, type Sermon } from "./lib/sermon.ts";
+import { newSermon, toLocalDate } from "./lib/sermon.ts";
 import { createStore, type SermonStore } from "./lib/store.ts";
 import { resolveMaxResults } from "./lib/sync-request.ts";
 import { createYoutubeClient, type FetchFn } from "./lib/youtube.ts";
@@ -44,8 +45,8 @@ export function createSyncHandler(deps: SyncDependencies) {
 
     const insertedVideoIds: string[] = [];
     for (const upload of uploads) {
-      const sermon: Sermon = { videoId: upload.videoId, publish: false, type: DEFAULT_TYPE };
-      if (upload.publishedAt) sermon.youtube_upload_date = toLocalDate(upload.publishedAt, deps.timeZone);
+      const uploadDate = upload.publishedAt ? toLocalDate(upload.publishedAt, deps.timeZone) : "";
+      const sermon = newSermon(upload.videoId, deps.channelHandle, uploadDate);
       if (await deps.store.insertIfMissing(sermon)) insertedVideoIds.push(upload.videoId);
     }
 

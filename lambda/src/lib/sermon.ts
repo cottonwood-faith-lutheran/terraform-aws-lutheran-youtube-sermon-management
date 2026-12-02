@@ -19,7 +19,8 @@ export const TEXT_FIELDS = [
 
 export type TextField = (typeof TEXT_FIELDS)[number];
 
-export type Sermon = { videoId: string; publish: boolean } & Partial<Record<TextField, string>>;
+/** channel is the YouTube handle the video came from: set by the sync, read-only in the API. */
+export type Sermon = { videoId: string; publish: boolean; channel?: string } & Partial<Record<TextField, string>>;
 
 /** The type given to new records; staff change it for one-off messages. */
 export const DEFAULT_TYPE = "sermon";
@@ -33,10 +34,16 @@ export class ValidationError extends Error {
   }
 }
 
-/** A validated edit: fields to set and text fields to clear. */
-export interface SermonPatch {
-  set: Partial<Omit<Sermon, "videoId">>;
-  remove: TextField[];
+/** A validated edit. A text field set to "" is cleared; the attribute stays on the item. */
+export type SermonPatch = Partial<Omit<Sermon, "videoId" | "channel">>;
+
+/**
+ * An unpublished record with every attribute present, blank where unknown, so
+ * all of them show up as columns when browsing the table.
+ */
+export function newSermon(videoId: string, channel: string, youtubeUploadDate = ""): Sermon {
+  const blanks = Object.fromEntries(TEXT_FIELDS.map((field) => [field, ""])) as Record<TextField, string>;
+  return { videoId, publish: false, channel, ...blanks, type: DEFAULT_TYPE, youtube_upload_date: youtubeUploadDate };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -47,22 +54,22 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * Validates a PATCH body, e.g.
  *   { "recorded_date": "2026-11-30", "preacher": "Pastor Smith", "publish": true }
  * Text fields are trimmed; null or an empty string clears a text field.
- * publish must be true or false. Unknown fields (including videoId) are rejected.
+ * publish must be true or false. Unknown and read-only fields (videoId, channel) are rejected.
  */
 export function parseSermonPatch(body: unknown): SermonPatch {
   if (!isPlainObject(body)) throw new ValidationError("Request body must be a JSON object");
 
-  const patch: SermonPatch = { set: {}, remove: [] };
+  const patch: SermonPatch = {};
   for (const [key, value] of Object.entries(body)) {
     if (key === "publish") {
       if (typeof value !== "boolean") throw new ValidationError("publish must be true or false");
-      patch.set.publish = value;
+      patch.publish = value;
       continue;
     }
     if (!(TEXT_FIELDS as readonly string[]).includes(key)) throw new ValidationError(`Unknown field: ${key}`);
     const field = key as TextField;
     if (value === null) {
-      patch.remove.push(field);
+      patch[field] = "";
       continue;
     }
     if (typeof value !== "string") throw new ValidationError(`${field} must be a string`);
@@ -70,11 +77,10 @@ export function parseSermonPatch(body: unknown): SermonPatch {
     if (trimmed.length > MAX_TEXT_LENGTH) {
       throw new ValidationError(`${field} must be at most ${MAX_TEXT_LENGTH} characters`);
     }
-    if (trimmed === "") patch.remove.push(field);
-    else patch.set[field] = trimmed;
+    patch[field] = trimmed;
   }
 
-  if (Object.keys(patch.set).length === 0 && patch.remove.length === 0) {
+  if (Object.keys(patch).length === 0) {
     throw new ValidationError("Nothing to update");
   }
   return patch;

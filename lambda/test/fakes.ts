@@ -29,8 +29,7 @@ export class FakeStore implements SermonStore {
   async update(videoId: string, patch: SermonPatch): Promise<Sermon> {
     const item = this.items.get(videoId);
     if (!item) throw new NotFoundError(videoId);
-    Object.assign(item, patch.set);
-    for (const field of patch.remove) delete item[field];
+    Object.assign(item, patch);
     return structuredClone(item);
   }
 }

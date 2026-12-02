@@ -66,30 +66,20 @@ describe("listAll", () => {
 });
 
 describe("update", () => {
-  it("sets and removes fields on an existing record", async () => {
+  it("sets and clears fields on an existing record", async () => {
     const client = new RecordingClient([{ Attributes: marshall({ videoId: "abcdefghijk", publish: true }) }]);
-    const result = await createStore(client, "sermons").update("abcdefghijk", {
-      set: { preacher: "Pastor Smith", publish: true },
-      remove: ["psalm"],
-    });
+    const result = await createStore(client, "sermons").update("abcdefghijk", { preacher: "Pastor Smith", publish: true, psalm: "" });
     assert.deepEqual(result, { videoId: "abcdefghijk", publish: true });
 
     const input = client.inputs[0];
-    assert.equal(input.UpdateExpression, "SET #s0 = :s0, #s1 = :s1 REMOVE #r0");
+    assert.equal(input.UpdateExpression, "SET #s0 = :s0, #s1 = :s1, #s2 = :s2");
     assert.equal(input.ConditionExpression, "attribute_exists(#videoId)");
-    assert.deepEqual(input.ExpressionAttributeNames, { "#videoId": "videoId", "#s0": "preacher", "#s1": "publish", "#r0": "psalm" });
-    assert.deepEqual(unmarshall(input.ExpressionAttributeValues), { ":s0": "Pastor Smith", ":s1": true });
-  });
-
-  it("sends no attribute values for a removal-only edit", async () => {
-    const client = new RecordingClient([{ Attributes: marshall({ videoId: "abcdefghijk", publish: false }) }]);
-    await createStore(client, "sermons").update("abcdefghijk", { set: {}, remove: ["psalm"] });
-    assert.equal(client.inputs[0].UpdateExpression, "REMOVE #r0");
-    assert.equal(client.inputs[0].ExpressionAttributeValues, undefined);
+    assert.deepEqual(input.ExpressionAttributeNames, { "#videoId": "videoId", "#s0": "preacher", "#s1": "publish", "#s2": "psalm" });
+    assert.deepEqual(unmarshall(input.ExpressionAttributeValues), { ":s0": "Pastor Smith", ":s1": true, ":s2": "" });
   });
 
   it("throws NotFoundError for an unknown video", async () => {
     const client = new RecordingClient([conditionFailed()]);
-    await assert.rejects(createStore(client, "sermons").update("abcdefghijk", { set: { publish: true }, remove: [] }), NotFoundError);
+    await assert.rejects(createStore(client, "sermons").update("abcdefghijk", { publish: true }), NotFoundError);
   });
 });
