@@ -69,6 +69,13 @@ describe("GET /sermons", () => {
     );
   });
 
+  it("falls back to the upload date when recorded_date is blank", async () => {
+    const { store, call } = setup();
+    store.items.get(B)!.recorded_date = "";
+    const ids = (await call("GET", "/admin/sermons")).body.sermons.map((s: Sermon) => s.videoId);
+    assert.deepEqual(ids, [B, C, A]);
+  });
+
   it("filters by publish", async () => {
     const { call } = setup();
     const ids = async (publish: string) =>
@@ -131,7 +138,7 @@ describe("PATCH /sermons/{videoId}", () => {
   it("clears a field set to null", async () => {
     const { store, call } = setup();
     assert.equal((await call("PATCH", `/admin/sermons/${C}`, { body: { preacher: null } })).status, 200);
-    assert.equal(store.items.get(C)!.preacher, undefined);
+    assert.equal(store.items.get(C)!.preacher, "");
   });
 
   it("accepts a base64-encoded body", async () => {

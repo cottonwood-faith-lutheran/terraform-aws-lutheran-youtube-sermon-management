@@ -14,22 +14,22 @@ describe("parseSermonPatch", () => {
       new_testament_reading: "Luke 21:25-36",
       title: "First Sunday of Advent",
       preacher: "Pastor Smith",
+      type: "sermon",
       youtube_upload_date: "2026-11-30",
       publish: true,
     });
-    assert.deepEqual(patch.remove, []);
-    assert.equal(patch.set.recorded_date, "2026-11-30");
-    assert.equal(patch.set.title, "First Sunday of Advent");
-    assert.equal(patch.set.publish, true);
-    assert.equal(Object.keys(patch.set).length, 10);
+    assert.equal(patch.recorded_date, "2026-11-30");
+    assert.equal(patch.title, "First Sunday of Advent");
+    assert.equal(patch.publish, true);
+    assert.equal(Object.keys(patch).length, 11);
   });
 
   it("clears text fields set to null or blank", () => {
-    assert.deepEqual(parseSermonPatch({ psalm: null, preacher: "  " }), { set: {}, remove: ["psalm", "preacher"] });
+    assert.deepEqual(parseSermonPatch({ psalm: null, preacher: "  " }), { psalm: "", preacher: "" });
   });
 
   it("accepts publish alone, including false", () => {
-    assert.deepEqual(parseSermonPatch({ publish: false }), { set: { publish: false }, remove: [] });
+    assert.deepEqual(parseSermonPatch({ publish: false }), { publish: false });
   });
 
   const rejected: [string, unknown, RegExp][] = [
@@ -37,6 +37,7 @@ describe("parseSermonPatch", () => {
     ["null", null, /JSON object/],
     ["an unknown field", { color: "red" }, /Unknown field: color/],
     ["a change to the key", { videoId: "abcdefghijk" }, /Unknown field: videoId/],
+    ["a change to the channel", { channel: "@other" }, /Unknown field: channel/],
     ["a prototype key", JSON.parse('{"__proto__":1}'), /Unknown field/],
     ["a non-string text field", { psalm: 23 }, /psalm must be a string/],
     ["an over-long text field", { preacher: "x".repeat(501) }, /at most 500/],

@@ -21,7 +21,7 @@ function syncWith(store: FakeStore, uploads: FakeUpload[], timeZone = "America/P
 }
 
 describe("sync handler", () => {
-  it("adds new videos unpublished, with the local upload date", async () => {
+  it("adds new videos unpublished, with every attribute, the channel and the local upload date", async () => {
     const store = new FakeStore();
     const { handler } = syncWith(store, [
       { videoId: vid(1), publishedAt: "2026-12-01T03:30:00Z" },
@@ -30,7 +30,21 @@ describe("sync handler", () => {
     const summary = await handler({ max_results: 10 });
 
     assert.deepEqual(summary, { checked: 2, inserted: 2, insertedVideoIds: [vid(1), vid(2)] });
-    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false, type: "sermon", youtube_upload_date: "2026-11-30" });
+    assert.deepEqual(store.items.get(vid(1)), {
+      videoId: vid(1),
+      publish: false,
+      channel: "@church",
+      recorded_date: "",
+      lectionary_year: "",
+      psalm: "",
+      old_testament_reading: "",
+      epistle_reading: "",
+      new_testament_reading: "",
+      title: "",
+      preacher: "",
+      type: "sermon",
+      youtube_upload_date: "2026-11-30",
+    });
   });
 
   it("never changes a record that already exists", async () => {
@@ -46,11 +60,11 @@ describe("sync handler", () => {
     assert.deepEqual(store.items.get(vid(1)), existing);
   });
 
-  it("leaves youtube_upload_date out for a livestream that hasn't started", async () => {
+  it("leaves youtube_upload_date blank for a livestream that hasn't started", async () => {
     const store = new FakeStore();
     const { handler } = syncWith(store, [{ videoId: vid(1) }]);
     await handler({});
-    assert.deepEqual(store.items.get(vid(1)), { videoId: vid(1), publish: false, type: "sermon" });
+    assert.equal(store.items.get(vid(1))!.youtube_upload_date, "");
   });
 
   it("checks only the latest max_results uploads", async () => {
