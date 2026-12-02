@@ -14,8 +14,8 @@ locals {
   # Tags
   common_tags = merge(
     {
-      "terraform:module:repository" = "https://github.com/cottonwood-faith-lutheran/terraform-was-cottonwood-faith-lutheran-youtube-sermon-management"
-      "terraform:module"            = "cottonwood-faith-lutheran-youtube-sermon-management"
+      "terraform:module:repository" = "https://github.com/cottonwood-faith-lutheran/terraform-aws-lutheran-youtube-sermon-management"
+      "terraform:module"            = "lutheran-youtube-sermon-management"
     },
     var.tags
   )
